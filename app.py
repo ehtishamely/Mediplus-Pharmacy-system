@@ -1,6 +1,8 @@
 import streamlit as st
 import pandas as pd
 from datetime import date
+import hashlib
+import hmac
 
 from database import (
     get_medicines,
@@ -21,6 +23,32 @@ st.set_page_config(
     page_icon="💊",
     layout="wide"
 )
+# ADMIN LOGIN
+if "authenticated" not in st.session_state:
+    st.session_state.authenticated = False
+
+if not st.session_state.authenticated:
+    st.title("🔐 MediPlus Admin Login")
+    st.write("Authorized personnel only")
+
+    username = st.text_input("Admin Username")
+    password = st.text_input("Admin Password", type="password")
+
+    if st.button("Login"):
+        if (
+            hmac.compare_digest(username, st.secrets["ADMIN_USERNAME"])
+            and hmac.compare_digest(password, st.secrets["ADMIN_PASSWORD"])
+        ):
+            st.session_state.authenticated = True
+            st.rerun()
+        else:
+            st.error("Invalid username or password")
+
+    st.stop()
+
+if st.sidebar.button("Logout"):
+    st.session_state.authenticated = False
+    st.rerun()
 
 # SIDEBAR
 st.sidebar.title("💊 MediPlus Pharmacy")
